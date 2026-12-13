@@ -65,7 +65,7 @@ footer{border-top:1px solid var(--line);padding:25px 22px;color:var(--muted);tex
 <section id="arcanum">
  <div class="section-head"><h2>🧙‍♂️ Arcanum 3D: Isla de los Hechizos</h2><p>Aventura mágica en 3D</p></div>
  <p class="lead">Explora la isla, enfréntate a criaturas, usa tus poderes y libera la transformación de Super Mago. El juego carga Three.js desde Internet.</p>
- <iframe title="Arcanum 3D: Isla de los Hechizos" srcdoc="&lt;!DOCTYPE html&gt;
+ <iframe id="arcanum-frame" title="Arcanum 3D: Isla de los Hechizos" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;es&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -153,7 +153,7 @@ body.touch .tb{display:flex}
  function sfx(freq=440,dur=.12,type=&#x27;sine&#x27;,vol=.045){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.55),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
  document.addEventListener(&#x27;pointerdown&#x27;,()=&gt;{if(audioCtx&amp;&amp;audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume()},{once:true});
  document.getElementById(&#x27;pz-sound&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{soundOn=!soundOn;document.getElementById(&#x27;pz-sound&#x27;).textContent=soundOn?&#x27;🔊 SONIDO&#x27;:&#x27;🔇 SILENCIO&#x27;;if(soundOn)sfx(660,.12)});
- document.getElementById(&#x27;pz-full&#x27;).addEventListener(&#x27;click&#x27;,async()=&gt;{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();}else await document.exitFullscreen?.();if(screen.orientation?.lock)screen.orientation.lock(&#x27;landscape&#x27;).catch(()=&gt;{});}catch(e){toast(&#x27;Usa el botón de pantalla completa del navegador si no se activa.&#x27;)}});
+ document.getElementById(&#x27;pz-full&#x27;).addEventListener(&#x27;click&#x27;,()=>{parent.postMessage({type:&#x27;PIXELZONE_GAME_FULLSCREEN_TOGGLE&#x27;},&#x27;*&#x27;)});
 
  const sources=[
   &quot;https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js&quot;,
@@ -512,6 +512,26 @@ reset();requestAnimationFrame(loop);
 &lt;/body&gt;
 &lt;/html&gt;
 &quot;" allow="fullscreen; gamepad" allowfullscreen loading="lazy" style="display:block;width:100%;height:min(85vh,850px);min-height:650px;border:1px solid #3c4168;border-radius:18px;background:#0b0820"></iframe>
+ <script>
+ (function(){
+   const frame=document.getElementById('arcanum-frame'); let expanded=false;
+   function setExpanded(value){
+     expanded=value;
+     if(expanded){
+       Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100dvh',minHeight:'100dvh',maxHeight:'100dvh',zIndex:'99999',border:'0',borderRadius:'0',background:'#080612'});
+       document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
+     }else{
+       Object.assign(frame.style,{position:'',inset:'',width:'100%',height:'min(85vh,850px)',minHeight:'650px',maxHeight:'',zIndex:'',border:'1px solid #3c4168',borderRadius:'18px',background:'#0b0820'});
+       document.documentElement.style.overflow=''; document.body.style.overflow='';
+     }
+   }
+   window.addEventListener('message',function(event){
+     if(event.source!==frame.contentWindow || !event.data || event.data.type!=='PIXELZONE_GAME_FULLSCREEN_TOGGLE') return;
+     setExpanded(!expanded);
+   });
+   document.addEventListener('keydown',function(event){if(event.key==='Escape' && expanded)setExpanded(false)});
+ })();
+ </script>
 </section>
 
 <div class="ad">ESPACIO PUBLICITARIO<br>Los anuncios reales requieren una cuenta aprobada y cumplir las políticas del proveedor.</div>
