@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head> 
-<meta name="google-site-verification" content="Zs2mSW70l8QuSBg4hYJJO9Jz1XbxSy8ciP2h2cmsgXA" />
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b14">
@@ -34,12 +33,29 @@ canvas{width:100%;height:330px;background:radial-gradient(ellipse at 50% 0%,#1d2
 .controls{display:flex;gap:10px;margin-top:12px}.controls button{flex:1;background:var(--panel2);border:1px solid var(--line);color:white;border-radius:10px;padding:12px;font-size:1.1rem}
 .note{font-size:.8rem;color:var(--muted);line-height:1.6}
 footer{border-top:1px solid var(--line);padding:25px 22px;color:var(--muted);text-align:center;font-size:.85rem}
+
+#meteorGame{grid-template-columns:minmax(0,1fr) 220px;align-items:start}
+.game-stage{position:relative;min-width:0;border-radius:15px;overflow:hidden;background:#030711;border:1px solid #26365b}
+#threeMount{height:430px;width:100%;touch-action:none;display:block}
+#threeMount canvas{width:100%!important;height:100%!important;background:transparent;border-radius:0}
+.game-hud{position:absolute;z-index:2;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:#d8eaff;font-size:.68rem;letter-spacing:1px;text-shadow:0 2px 8px #000}
+.game-hud span{background:#071426bb;border:1px solid #5c83b455;border-radius:8px;padding:7px 9px}.game-hud b{color:#49f4e8;margin-left:4px}
+.game-overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:#03081788;padding:18px}.game-overlay.hidden{display:none}
+.overlay-card{max-width:370px;text-align:center;padding:24px;border:1px solid #48d9e477;border-radius:18px;background:linear-gradient(145deg,#14243beF,#090e1fee);box-shadow:0 15px 50px #0009;backdrop-filter:blur(8px)}
+.overlay-card h3{font-size:clamp(1.35rem,4vw,2rem);margin:10px 0;color:#f4fbff}.overlay-card p{color:#b7c9df;line-height:1.5;font-size:.9rem}
+.game-tools{position:absolute;z-index:4;top:54px;right:12px;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.tool-btn{border:1px solid #6a89b477;background:#071426cc;color:#e9faff;border-radius:9px;padding:8px 10px;font-size:.68rem;font-weight:800;cursor:pointer}
+.controls{position:absolute;z-index:4;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:18px;margin:0;pointer-events:none}.move-btn{pointer-events:auto;width:74px;height:58px;border:1px solid #62f4ed99;border-radius:14px;background:#0b263dcc;color:#fff;font-size:1.5rem;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 20px #0008}.move-btn:active{background:#1b6370}
+#meteorGame .side{padding:8px 4px}#meteorGame .side .score{font-size:2.5rem}
+#meteorGame.is-fullscreen{position:fixed;z-index:99999;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;border:0;border-radius:0;padding:10px;background:#050914;grid-template-columns:1fr;overflow:auto}
+#meteorGame.is-fullscreen .game-stage{height:calc(100dvh - 20px);min-height:360px}#meteorGame.is-fullscreen #threeMount{height:100%}#meteorGame.is-fullscreen .side{display:none}
+@media(max-width:760px){#meteorGame{grid-template-columns:1fr;padding:10px}#threeMount{height: min(62vh,430px);min-height:330px}#meteorGame.is-fullscreen #threeMount{height:100%}#meteorGame .side{padding:8px 5px}#meteorGame.is-fullscreen .game-stage{height:calc(100dvh - 20px)}.game-tools{top:53px;left:10px;right:10px}.tool-btn{font-size:.62rem;padding:7px 8px}.game-hud{top:9px;left:9px;right:9px}.game-hud span{padding:6px 7px;font-size:.6rem}}
+@media(orientation:landscape) and (max-height:520px){#meteorGame.is-fullscreen #threeMount{height:100%}#meteorGame.is-fullscreen .controls{bottom:8px}.game-overlay{padding:8px}.overlay-card{padding:12px}}
+
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-art{min-height:180px}.cards{grid-template-columns:1fr}.gamebox{grid-template-columns:1fr}.nav{padding:13px 16px}nav{gap:12px}nav a{font-size:.8rem}.wrap{padding:22px 16px 55px}h1{letter-spacing:-2px}.section-head{align-items:start;flex-direction:column}}
 
 .pz-extra{margin:44px 0}.pz-panel{background:linear-gradient(145deg,#151d32,#101625);border:1px solid var(--line);border-radius:20px;padding:22px}.pz-formrow{display:flex;gap:10px;margin-top:8px}.pz-formrow input{flex:1;min-width:0;border:1px solid #39445f;border-radius:12px;background:#080d19;color:white;padding:13px;font:inherit}.pz-panel label{font-weight:800}.pz-small{color:var(--muted);font-size:.86rem;line-height:1.55}.pz-quiet{background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 12px;border-radius:10px;margin-top:10px}.pz-shop{text-align:center;padding:34px}.pz-shopicon{font-size:3rem}.pz-coming{display:inline-block;margin-top:12px;padding:8px 13px;border-radius:99px;background:#2c2851;color:#c9b9ff;font-weight:900;font-size:.8rem}.pz-rankrow{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}.pz-rankrow:last-child{border:0}.pz-rankrow strong{color:var(--cyan)}@media(max-width:650px){.pz-formrow{flex-direction:column}.pz-formrow .btn{width:100%}nav{gap:10px;flex-wrap:wrap}}
 </style>
-</head> 
-<meta name="google-site-verification" content="Zs2mSW70l8QuSBg4hYJJO9Jz1XbxSy8ciP2h2cmsgXA" />
+</head>
 <body>
 <header><div class="nav"><div class="logo">PIXEL<span>ZONE</span> RD</div><nav><a href="#juegos">Juegos</a><a href="#jugadores">Jugadores</a><a href="#clasificacion">Ranking</a><a href="#tienda">Tienda</a><a href="#jugar">Jugar ahora</a><a href="#sobre">Sobre el sitio</a></nav></div></header>
 <main class="wrap">
@@ -59,9 +75,17 @@ footer{border-top:1px solid var(--line);padding:25px 22px;color:var(--muted);tex
  </div>
 </section>
 <section id="jugar">
- <div class="section-head"><h2>☄️ Esquiva meteoritos</h2><p>Tu misión: sobrevivir</p></div>
- <div class="gamebox"><div><canvas id="game" width="760" height="380" aria-label="Juego de esquivar meteoritos"></canvas><div class="controls"><button id="left" aria-label="Mover a la izquierda">←</button><button id="start" class="btn">INICIAR / REINICIAR</button><button id="right" aria-label="Mover a la derecha">→</button></div></div>
- <aside class="side"><div class="tag">Puntuación</div><div class="score" id="score">0</div><p>Usa las flechas del teclado o los botones de la pantalla. En móvil, también puedes arrastrar tu nave.</p><p class="note">Consejo: no te quedes quieto. Cada segundo cuenta.</p></aside></div>
+ <div class="section-head"><h2>☄️ Esquiva meteoritos 2.0</h2><p>Sobrevive al cinturón de asteroides</p></div>
+ <div class="gamebox" id="meteorGame">
+  <div class="game-stage">
+   <div class="game-hud"><span>OLEADA <b id="wave">1</b></span><span>RÉCORD <b id="best">0</b></span><span>PUNTOS <b id="score">0</b></span></div>
+   <div id="threeMount" aria-label="Juego 3D de esquivar meteoritos"></div>
+   <div class="game-overlay" id="gameOverlay"><div class="overlay-card"><div class="tag">PIXELZONE ARCADE</div><h3 id="overlayTitle">ESQUIVA METEORITOS</h3><p id="overlayText">Prepárate para sobrevivir. Cada oleada será más peligrosa.</p><button id="start" class="btn">INICIAR PARTIDA</button></div></div>
+   <div class="game-tools"><button id="sound" class="tool-btn" aria-pressed="true">🔊 SONIDO: ON</button><button id="fullscreen" class="tool-btn">⛶ PANTALLA COMPLETA</button></div>
+   <div class="controls"><button id="left" class="move-btn" aria-label="Mover a la izquierda">◀</button><button id="right" class="move-btn" aria-label="Mover a la derecha">▶</button></div>
+  </div>
+  <aside class="side"><div class="tag">MISIÓN: SOBREVIVIR</div><div class="score" id="sideScore">0</div><p>Desliza el dedo sobre el campo o mantén pulsados los controles. En computadora también puedes usar ← y →.</p><p class="note">Los meteoritos aumentan en velocidad y cantidad. ¡No te duermas en el espacio!</p><p class="note">Consejo: cambia de carril antes de que los meteoritos estén encima de tu nave.</p></aside>
+ </div>
 </section>
 
 <section id="arcanum">
@@ -151,11 +175,11 @@ body.touch .tb{display:flex}
 &lt;div id=&quot;transformFlash&quot;&gt;&lt;/div&gt;
 &lt;script&gt;
 (function(){
- let audioCtx=null,masterGain=null,soundOn=true;
- function ensureAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(!masterGain){masterGain=audioCtx.createGain();masterGain.gain.value=soundOn?1:0;masterGain.connect(audioCtx.destination)}if(audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume();return true}catch(e){return false}}
- function sfx(freq=440,dur=.12,type=&#x27;sine&#x27;,vol=.045){if(!soundOn||!ensureAudio())return;try{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.55),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(masterGain);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
- document.getElementById(&#x27;pz-sound&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{soundOn=!soundOn;if(ensureAudio())masterGain.gain.setTargetAtTime(soundOn?1:0,audioCtx.currentTime,.012);const b=document.getElementById(&#x27;pz-sound&#x27;);b.textContent=soundOn?&#x27;🔊 SONIDO: ACTIVADO&#x27;:&#x27;🔇 SONIDO: APAGADO&#x27;;b.setAttribute(&#x27;aria-pressed&#x27;,String(soundOn));if(soundOn)sfx(660,.12)});
- document.getElementById(&#x27;pz-full&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{parent.postMessage({type:&#x27;PIXELZONE_GAME_FULLSCREEN_TOGGLE&#x27;},&#x27;*&#x27;)});
+ let audioCtx=null,soundOn=true;
+ function sfx(freq=440,dur=.12,type=&#x27;sine&#x27;,vol=.045){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.55),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+ document.addEventListener(&#x27;pointerdown&#x27;,()=&gt;{if(audioCtx&amp;&amp;audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume()},{once:true});
+ document.getElementById(&#x27;pz-sound&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{soundOn=!soundOn;document.getElementById(&#x27;pz-sound&#x27;).textContent=soundOn?&#x27;🔊 SONIDO&#x27;:&#x27;🔇 SILENCIO&#x27;;if(soundOn)sfx(660,.12)});
+ document.getElementById(&#x27;pz-full&#x27;).addEventListener(&#x27;click&#x27;,()=>{parent.postMessage({type:&#x27;PIXELZONE_GAME_FULLSCREEN_TOGGLE&#x27;},&#x27;*&#x27;)});
 
  const sources=[
   &quot;https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js&quot;,
@@ -515,35 +539,25 @@ reset();requestAnimationFrame(loop);
 &lt;/html&gt;
 &quot;" allow="fullscreen; gamepad" allowfullscreen loading="lazy" style="display:block;width:100%;height:min(85vh,850px);min-height:650px;border:1px solid #3c4168;border-radius:18px;background:#0b0820"></iframe>
  <script>
-   (function(){
-    const frame=document.getElementById('arcanum-frame');
-    if(!frame) return;
-    let expanded=false;
-    function setExpanded(value){
-      expanded=!!value;
-      document.body.classList.toggle('pz-game-expanded',expanded);
-      document.documentElement.classList.toggle('pz-game-expanded',expanded);
-      if(expanded){
-        frame.style.cssText += ';position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:2147483647!important;background:#080612!important;';
-        document.documentElement.style.setProperty('overflow','hidden','important');
-        document.body.style.setProperty('overflow','hidden','important');
-        window.scrollTo(0,0);
-      }else{
-        frame.removeAttribute('style');
-        frame.style.cssText='display:block;width:100%;height:min(85vh,850px);min-height:650px;border:1px solid #3c4168;border-radius:18px;background:#0b0820';
-        document.documentElement.style.removeProperty('overflow');
-        document.body.style.removeProperty('overflow');
-      }
-      frame.contentWindow && frame.contentWindow.postMessage({type:'PIXELZONE_FULLSCREEN_STATE',active:expanded},'*');
-    }
-    window.addEventListener('message',function(event){
-      if(event.source!==frame.contentWindow || !event.data || event.data.type!=='PIXELZONE_GAME_FULLSCREEN_TOGGLE') return;
-      setExpanded(!expanded);
-    });
-    document.addEventListener('keydown',function(event){if(event.key==='Escape' && expanded)setExpanded(false)});
-    window.addEventListener('resize',function(){if(expanded){frame.style.height='100vh';frame.style.height='100dvh'}});
-  })();
-</script>
+ (function(){
+   const frame=document.getElementById('arcanum-frame'); let expanded=false;
+   function setExpanded(value){
+     expanded=value;
+     if(expanded){
+       Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100dvh',minHeight:'100dvh',maxHeight:'100dvh',zIndex:'99999',border:'0',borderRadius:'0',background:'#080612'});
+       document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
+     }else{
+       Object.assign(frame.style,{position:'',inset:'',width:'100%',height:'min(85vh,850px)',minHeight:'650px',maxHeight:'',zIndex:'',border:'1px solid #3c4168',borderRadius:'18px',background:'#0b0820'});
+       document.documentElement.style.overflow=''; document.body.style.overflow='';
+     }
+   }
+   window.addEventListener('message',function(event){
+     if(event.source!==frame.contentWindow || !event.data || event.data.type!=='PIXELZONE_GAME_FULLSCREEN_TOGGLE') return;
+     setExpanded(!expanded);
+   });
+   document.addEventListener('keydown',function(event){if(event.key==='Escape' && expanded)setExpanded(false)});
+ })();
+ </script>
 </section>
 
 <div class="ad">ESPACIO PUBLICITARIO<br>Los anuncios reales requieren una cuenta aprobada y cumplir las políticas del proveedor.</div>
@@ -553,35 +567,57 @@ reset();requestAnimationFrame(loop);
 <section id="jugadores" class="pz-extra"><div class="section-head"><h2>👤 Jugadores</h2><p>Tu perfil de PixelZone RD</p></div><div class="pz-panel"><div id="pz-profile-state">Crea un nombre de jugador para registrar tus récords en este navegador.</div><form id="pz-profile-form"><label for="pz-username">Nombre de usuario</label><div class="pz-formrow"><input id="pz-username" maxlength="18" minlength="3" placeholder="Ej. LuigiGamer" autocomplete="nickname" required><button class="btn" type="submit">CREAR PERFIL</button></div></form><button id="pz-logout" class="pz-quiet" hidden>Cerrar sesión local</button><p class="pz-small">Versión inicial: el perfil se guarda en este navegador. No es todavía una cuenta protegida ni sincronizada entre dispositivos.</p></div></section>
 <section id="clasificacion" class="pz-extra"><div class="section-head"><h2>🏆 Clasificación</h2><p>Los mejores supervivientes</p></div><div class="pz-panel"><div id="pz-ranking"><p class="pz-small">Juega Arcanum 3D para registrar tu puntuación.</p></div><p class="pz-small">Ranking local de este navegador. Para una clasificación global compartida conectaremos una base de datos y autenticación.</p></div></section>
 <section id="tienda" class="pz-extra"><div class="section-head"><h2>🛒 Tienda PixelZone</h2><p>Personaliza tu experiencia</p></div><div class="pz-panel pz-shop"><div class="pz-shopicon">🛍️</div><h3>La tienda llega próximamente</h3><p>Estamos preparando aspectos, efectos y contenido especial.</p><span class="pz-coming">PRÓXIMAMENTE</span></div></section>
-<footer>© 2026 PixelZone RD · Hecho para jugar. · Contacto:juanmorel8901@gmail.com </footer>
+<footer>© 2026 PixelZone RD · Hecho para jugar. · Contacto: agrega aquí tu correo cuando publiques el sitio.</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score');
-let ship={x:360,y:330,w:34},rocks=[],score=0,running=false,frame=0,keys={};
-function draw(){
- ctx.clearRect(0,0,c.width,c.height);
- // stars
- for(let i=0;i<45;i++){let x=(i*97)%c.width,y=(i*53+frame*1.4)%(c.height);ctx.fillStyle='#8999c8';ctx.fillRect(x,y,2,2)}
- ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🚀',ship.x,ship.y);
- rocks.forEach(r=>{ctx.font='27px sans-serif';ctx.fillText('☄️',r.x,r.y)});
-}
-function reset(){ship.x=c.width/2;rocks=[];score=0;frame=0;running=true;scoreEl.textContent='0';loop()}
-function loop(){
- if(!running)return;frame++;
- if(keys.left)ship.x-=5;if(keys.right)ship.x+=5;ship.x=Math.max(20,Math.min(c.width-20,ship.x));
- if(frame%34===0)rocks.push({x:25+Math.random()*(c.width-50),y:-20,s:2.4+Math.random()*2});
- rocks.forEach(r=>r.y+=r.s+score/300);
- rocks=rocks.filter(r=>r.y<c.height+30);
- for(const r of rocks){if(Math.abs(r.x-ship.x)<27&&Math.abs(r.y-ship.y)<25){running=false;draw();ctx.fillStyle='#fff';ctx.font='bold  thirtypx sans-serif';ctx.font='bold 32px sans-serif';ctx.fillText('¡FIN DEL JUEGO!',c.width/2,c.height/2);ctx.font='18px sans-serif';ctx.fillText('Pulsa INICIAR para intentarlo otra vez',c.width/2,c.height/2+32);return}}
- if(frame%6===0){score++;scoreEl.textContent=score}
- draw();requestAnimationFrame(loop)
-}
-document.getElementById('start').onclick=reset;
-document.getElementById('left').onpointerdown=()=>keys.left=true;document.getElementById('left').onpointerup=()=>keys.left=false;document.getElementById('left').onpointerleave=()=>keys.left=false;
-document.getElementById('right').onpointerdown=()=>keys.right=true;document.getElementById('right').onpointerup=()=>keys.right=false;document.getElementById('right').onpointerleave=()=>keys.right=false;
-window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true});
-window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
-c.addEventListener('pointermove',e=>{if(e.buttons){const rect=c.getBoundingClientRect();ship.x=(e.clientX-rect.left)*c.width/rect.width}});
-draw();
+(()=>{
+ const mount=document.getElementById('threeMount'),stage=document.getElementById('meteorGame');
+ const scoreEl=document.getElementById('score'),sideScore=document.getElementById('sideScore'),waveEl=document.getElementById('wave'),bestEl=document.getElementById('best');
+ const overlay=document.getElementById('gameOverlay'),titleEl=document.getElementById('overlayTitle'),textEl=document.getElementById('overlayText');
+ const startBtn=document.getElementById('start'),soundBtn=document.getElementById('sound'),fullBtn=document.getElementById('fullscreen');
+ let scene,camera,renderer,ship,rocks=[],particles=[],running=false,score=0,wave=1,last=0,spawn=0,keys={left:false,right:false},targetX=0,audio=null,soundOn=true,raf=0,best=0;
+ try{best=Number(localStorage.getItem('pixelzoneMeteorBest')||0)}catch(e){} bestEl.textContent=best;
+ if(!window.THREE){titleEl.textContent='NO SE PUDO CARGAR EL MOTOR 3D';textEl.textContent='Revisa tu conexión a Internet y vuelve a cargar la página.';return}
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x030817);scene.fog=new THREE.FogExp2(0x030817,.027);
+ camera=new THREE.PerspectiveCamera(58,1,.1,180);camera.position.set(0,7.5,13);camera.lookAt(0,0,-5);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.innerHTML='';mount.appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0x9ecfff,0x172039,2));const keyLight=new THREE.DirectionalLight(0x9ceeff,2.8);keyLight.position.set(-5,10,7);keyLight.castShadow=true;scene.add(keyLight);const glow=new THREE.PointLight(0x287dff,18,35);glow.position.set(0,4,-9);scene.add(glow);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(24,150),new THREE.MeshStandardMaterial({color:0x081426,metalness:.65,roughness:.42,emissive:0x06152b}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-1.3,-48);floor.receiveShadow=true;scene.add(floor);
+ const grid=new THREE.GridHelper(24,24,0x1a8eaa,0x15314d);grid.position.set(0,-1.27,-15);scene.add(grid);
+ for(let i=0;i<100;i++){const star=new THREE.Mesh(new THREE.SphereGeometry(.035,5,5),new THREE.MeshBasicMaterial({color:i%4===0?0x7afaff:0x9eb8e8}));star.position.set((Math.random()-.5)*32,Math.random()*18-1,-Math.random()*100);scene.add(star)}
+ // Nave 3D low-poly con cabina y motores
+ ship=new THREE.Group();const hull=new THREE.Mesh(new THREE.ConeGeometry(.72,2.5,5),new THREE.MeshStandardMaterial({color:0x28dce5,metalness:.72,roughness:.22,emissive:0x075d79}));hull.rotation.x=Math.PI/2;hull.position.z=-.15;hull.castShadow=true;ship.add(hull);
+ const wingMat=new THREE.MeshStandardMaterial({color:0x7d8cff,metalness:.7,roughness:.25,emissive:0x171c6b});[-1,1].forEach(side=>{const w=new THREE.Mesh(new THREE.BoxGeometry(1.15,.12,.85),wingMat);w.position.set(side*.78,0,.25);w.rotation.y=side*-.15;ship.add(w)});
+ const cockpit=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),new THREE.MeshStandardMaterial({color:0x8dfaff,metalness:.3,roughness:.12,emissive:0x168cba}));cockpit.scale.set(.8,.55,1.35);cockpit.position.set(0,.3,-.28);ship.add(cockpit);
+ const engineMat=new THREE.MeshBasicMaterial({color:0x35f4ff});[-.35,.35].forEach(x=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.16,.7,8),engineMat);e.rotation.x=-Math.PI/2;e.position.set(x,0,1.05);ship.add(e)});ship.position.set(0,-.25,5);scene.add(ship);
+ const rockGeo=new THREE.IcosahedronGeometry(1,1);const rockMats=[0x765c57,0x6c647b,0x8a5847,0x596c7d].map(col=>new THREE.MeshStandardMaterial({color:col,roughness:.95,flatShading:true}));
+ function resize(){const w=Math.max(1,mount.clientWidth),h=Math.max(1,mount.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(mount);resize();
+ function audioInit(){if(!soundOn)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();if(audio.state==='suspended')audio.resume()}
+ function tone(freq,dur,type='sine',vol=.035,slide=0){if(!soundOn)return;audioInit();if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audio.currentTime+dur);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+ function soundCrash(){tone(170,.5,'sawtooth',.08,-130);setTimeout(()=>tone(75,.65,'triangle',.06,-35),80)}
+ function makeRock(){const mesh=new THREE.Mesh(rockGeo,rockMats[Math.floor(Math.random()*rockMats.length)]);const size=.45+Math.random()*.8;mesh.scale.set(size*(.75+Math.random()*.5),size*(.7+Math.random()*.6),size);mesh.position.set((Math.random()-.5)*11, -0.25+Math.random()*1.1,-48);mesh.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);mesh.castShadow=true;mesh.userData={speed: .19+Math.random()*.13+wave*.035,spin:(Math.random()-.5)*.045,r:size*.82};scene.add(mesh);rocks.push(mesh)}
+ function burst(pos){for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07+Math.random()*.1,5,5),new THREE.MeshBasicMaterial({color:i%2?0xff713d:0x56eaff}));m.position.copy(pos);m.userData.v=new THREE.Vector3((Math.random()-.5)*.35,Math.random()*.25,(Math.random()-.5)*.35);scene.add(m);particles.push({mesh:m,life:35})}}
+ function clearRocks(){rocks.forEach(r=>scene.remove(r));rocks=[];particles.forEach(p=>scene.remove(p.mesh));particles=[]}
+ function setScore(){scoreEl.textContent=score;sideScore.textContent=score;wave=Math.floor(score/180)+1;waveEl.textContent=wave}
+ function reset(){clearRocks();score=0;wave=1;spawn=0;targetX=0;ship.position.x=0;ship.rotation.z=0;setScore();running=true;last=performance.now();overlay.classList.add('hidden');tone(520,.13,'triangle',.04,260);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+ function finish(){running=false;burst(ship.position);soundCrash();if(score>best){best=score;bestEl.textContent=best;try{localStorage.setItem('pixelzoneMeteorBest',best)}catch(e){}}titleEl.textContent='¡NAVE DESTRUIDA!';textEl.textContent='Puntuación: '+score+' · Oleada: '+wave+'. ¿Te atreves a intentarlo otra vez?';startBtn.textContent='VOLVER A JUGAR';overlay.classList.remove('hidden')}
+ function move(dt){let dir=(keys.right?1:0)-(keys.left?1:0);if(dir)targetX+=dir*dt*.012;targetX=Math.max(-5.1,Math.min(5.1,targetX));ship.position.x+=(targetX-ship.position.x)*Math.min(1,dt*.012);ship.rotation.z=-(targetX-ship.position.x)*.12;}
+ function loop(now){if(!running)return;const dt=Math.min(40,now-last||16);last=now;move(dt);spawn+=dt;const interval=Math.max(230,850-wave*62);if(spawn>interval){spawn=0;makeRock();if(wave>=3&&Math.random()<Math.min(.65,.12+wave*.045)){makeRock()}}
+ for(let i=rocks.length-1;i>=0;i--){const r=rocks[i];r.position.z+=r.userData.speed*dt*.06;r.rotation.x+=r.userData.spin;r.rotation.y+=r.userData.spin*1.4;if(r.position.z>8){scene.remove(r);rocks.splice(i,1);score+=5;setScore();continue}const dx=r.position.x-ship.position.x,dz=r.position.z-ship.position.z;if(Math.abs(dx)<r.userData.r+.48&&Math.abs(dz)<r.userData.r+.65){finish();return}}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.mesh.position.add(p.mesh.userData.v);p.life--;if(p.life<=0){scene.remove(p.mesh);particles.splice(i,1)}}
+ score+=dt*.018;setScore();grid.position.z=(grid.position.z+dt*.012)%2;renderer.render(scene,camera);raf=requestAnimationFrame(loop)}
+ function hold(btn,side){const down=e=>{e.preventDefault();keys[side]=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();keys[side]=false};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>btn.addEventListener(ev,up))}
+ hold(document.getElementById('left'),'left');hold(document.getElementById('right'),'right');
+ window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+ let dragging=false;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;renderer.domElement.setPointerCapture(e.pointerId);setTarget(e)});renderer.domElement.addEventListener('pointermove',e=>{if(dragging)setTarget(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>dragging=false));function setTarget(e){const r=renderer.domElement.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*10.2}
+ startBtn.addEventListener('click',()=>{audioInit();reset()});
+ soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'🔊 SONIDO: ON':'🔇 SONIDO: OFF';soundBtn.setAttribute('aria-pressed',String(soundOn));if(soundOn){audioInit();tone(660,.12)}});
+ fullBtn.addEventListener('click',async()=>{const active=stage.classList.contains('is-fullscreen');if(active){stage.classList.remove('is-fullscreen');if(document.fullscreenElement&&document.exitFullscreen)try{await document.exitFullscreen()}catch(e){}fullBtn.textContent='⛶ PANTALLA COMPLETA'}else{stage.classList.add('is-fullscreen');fullBtn.textContent='↙ SALIR DE PANTALLA COMPLETA';if(stage.requestFullscreen)try{await stage.requestFullscreen()}catch(e){/* Safari iPhone usa expansión visual */}setTimeout(resize,120)}});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&stage.classList.contains('is-fullscreen')){stage.classList.remove('is-fullscreen');fullBtn.textContent='⛶ PANTALLA COMPLETA'}setTimeout(resize,100)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;titleEl.textContent='PARTIDA EN PAUSA';textEl.textContent='Vuelve a la página y pulsa continuar para seguir jugando.';startBtn.textContent='CONTINUAR';overlay.classList.remove('hidden')}});
+ // escena inicial
+ renderer.render(scene,camera);
+})();
 </script>
 
 <script>
