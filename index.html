@@ -149,11 +149,11 @@ body.touch .tb{display:flex}
 &lt;div id=&quot;transformFlash&quot;&gt;&lt;/div&gt;
 &lt;script&gt;
 (function(){
- let audioCtx=null,soundOn=true;
- function sfx(freq=440,dur=.12,type=&#x27;sine&#x27;,vol=.045){if(!soundOn)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.55),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
- document.addEventListener(&#x27;pointerdown&#x27;,()=&gt;{if(audioCtx&amp;&amp;audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume()},{once:true});
- document.getElementById(&#x27;pz-sound&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{soundOn=!soundOn;document.getElementById(&#x27;pz-sound&#x27;).textContent=soundOn?&#x27;🔊 SONIDO&#x27;:&#x27;🔇 SILENCIO&#x27;;if(soundOn)sfx(660,.12)});
- document.getElementById(&#x27;pz-full&#x27;).addEventListener(&#x27;click&#x27;,()=>{parent.postMessage({type:&#x27;PIXELZONE_GAME_FULLSCREEN_TOGGLE&#x27;},&#x27;*&#x27;)});
+ let audioCtx=null,masterGain=null,soundOn=true;
+ function ensureAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(!masterGain){masterGain=audioCtx.createGain();masterGain.gain.value=soundOn?1:0;masterGain.connect(audioCtx.destination)}if(audioCtx.state===&#x27;suspended&#x27;)audioCtx.resume();return true}catch(e){return false}}
+ function sfx(freq=440,dur=.12,type=&#x27;sine&#x27;,vol=.045){if(!soundOn||!ensureAudio())return;try{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.55),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(masterGain);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
+ document.getElementById(&#x27;pz-sound&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{soundOn=!soundOn;if(ensureAudio())masterGain.gain.setTargetAtTime(soundOn?1:0,audioCtx.currentTime,.012);const b=document.getElementById(&#x27;pz-sound&#x27;);b.textContent=soundOn?&#x27;🔊 SONIDO: ACTIVADO&#x27;:&#x27;🔇 SONIDO: APAGADO&#x27;;b.setAttribute(&#x27;aria-pressed&#x27;,String(soundOn));if(soundOn)sfx(660,.12)});
+ document.getElementById(&#x27;pz-full&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{parent.postMessage({type:&#x27;PIXELZONE_GAME_FULLSCREEN_TOGGLE&#x27;},&#x27;*&#x27;)});
 
  const sources=[
   &quot;https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js&quot;,
@@ -513,25 +513,35 @@ reset();requestAnimationFrame(loop);
 &lt;/html&gt;
 &quot;" allow="fullscreen; gamepad" allowfullscreen loading="lazy" style="display:block;width:100%;height:min(85vh,850px);min-height:650px;border:1px solid #3c4168;border-radius:18px;background:#0b0820"></iframe>
  <script>
- (function(){
-   const frame=document.getElementById('arcanum-frame'); let expanded=false;
-   function setExpanded(value){
-     expanded=value;
-     if(expanded){
-       Object.assign(frame.style,{position:'fixed',inset:'0',width:'100vw',height:'100dvh',minHeight:'100dvh',maxHeight:'100dvh',zIndex:'99999',border:'0',borderRadius:'0',background:'#080612'});
-       document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
-     }else{
-       Object.assign(frame.style,{position:'',inset:'',width:'100%',height:'min(85vh,850px)',minHeight:'650px',maxHeight:'',zIndex:'',border:'1px solid #3c4168',borderRadius:'18px',background:'#0b0820'});
-       document.documentElement.style.overflow=''; document.body.style.overflow='';
-     }
-   }
-   window.addEventListener('message',function(event){
-     if(event.source!==frame.contentWindow || !event.data || event.data.type!=='PIXELZONE_GAME_FULLSCREEN_TOGGLE') return;
-     setExpanded(!expanded);
-   });
-   document.addEventListener('keydown',function(event){if(event.key==='Escape' && expanded)setExpanded(false)});
- })();
- </script>
+   (function(){
+    const frame=document.getElementById('arcanum-frame');
+    if(!frame) return;
+    let expanded=false;
+    function setExpanded(value){
+      expanded=!!value;
+      document.body.classList.toggle('pz-game-expanded',expanded);
+      document.documentElement.classList.toggle('pz-game-expanded',expanded);
+      if(expanded){
+        frame.style.cssText += ';position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:2147483647!important;background:#080612!important;';
+        document.documentElement.style.setProperty('overflow','hidden','important');
+        document.body.style.setProperty('overflow','hidden','important');
+        window.scrollTo(0,0);
+      }else{
+        frame.removeAttribute('style');
+        frame.style.cssText='display:block;width:100%;height:min(85vh,850px);min-height:650px;border:1px solid #3c4168;border-radius:18px;background:#0b0820';
+        document.documentElement.style.removeProperty('overflow');
+        document.body.style.removeProperty('overflow');
+      }
+      frame.contentWindow && frame.contentWindow.postMessage({type:'PIXELZONE_FULLSCREEN_STATE',active:expanded},'*');
+    }
+    window.addEventListener('message',function(event){
+      if(event.source!==frame.contentWindow || !event.data || event.data.type!=='PIXELZONE_GAME_FULLSCREEN_TOGGLE') return;
+      setExpanded(!expanded);
+    });
+    document.addEventListener('keydown',function(event){if(event.key==='Escape' && expanded)setExpanded(false)});
+    window.addEventListener('resize',function(){if(expanded){frame.style.height='100vh';frame.style.height='100dvh'}});
+  })();
+</script>
 </section>
 
 <div class="ad">ESPACIO PUBLICITARIO<br>Los anuncios reales requieren una cuenta aprobada y cumplir las políticas del proveedor.</div>
