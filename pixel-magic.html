@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PixelZone RD · Arcane Island</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081322;color:#fff;font-family:system-ui,Arial}
+canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 2px 5px #000}
+.panel{background:#081322bb;border:1px solid #ffffff30;border-radius:14px;padding:10px 13px;backdrop-filter:blur(8px);font-size:13px}
+#health{width:150px;height:9px;background:#46252b;border-radius:9px;margin-top:6px;overflow:hidden}#hp{height:100%;width:100%;background:linear-gradient(90deg,#ff4545,#ffb34d)}
+#right{display:flex;gap:8px;align-items:flex-start}#spellname{font-weight:800;color:#8eeaff}
+#controls{position:fixed;inset:auto 0 16px;display:flex;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
+#stick{width:126px;height:126px;border:2px solid #ffffff66;background:#10243b88;border-radius:50%;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#c9efffbb;border:2px solid white;left:37px;top:37px}
+#actions{display:grid;grid-template-columns:repeat(2,66px);gap:9px;pointer-events:auto}
+button{border:1px solid #ffffff66;border-radius:50%;width:66px;height:66px;color:white;font-weight:800;background:linear-gradient(145deg,#3478a8dd,#172c54ee);box-shadow:0 5px 15px #0008;touch-action:manipulation}
+button:active{transform:scale(.94);filter:brightness(1.3)}#fire{background:linear-gradient(145deg,#ff8c35,#b52d38)}#shield{background:linear-gradient(145deg,#43c5db,#2356a8)}
+#start{position:fixed;inset:0;background:linear-gradient(#071526bb,#071526ee);display:grid;place-items:center;text-align:center;padding:24px}
+#startbox{max-width:430px;background:#0d2038eF;border:1px solid #7ad7ff55;border-radius:22px;padding:25px;box-shadow:0 20px 70px #0009}
+#start h1{margin:0 0 8px;font-size:clamp(28px,7vw,42px);color:#a5e8ff}#start p{color:#d1e1f3;line-height:1.5}
+#play{border-radius:12px;width:auto;height:auto;padding:14px 28px;background:linear-gradient(90deg,#1689c7,#6947bd);font-size:16px}
+#toast{position:fixed;top:24%;left:50%;transform:translateX(-50%);font-size:24px;font-weight:900;text-shadow:0 3px 8px #000;pointer-events:none}
+@media(min-width:800px){#controls{padding:0 40px 24px}#stick{width:140px;height:140px}#knob{left:43px;top:43px}}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div class="panel"><b>PIXELZONE RD · ARCANE ISLAND</b><div>Vida <span id="hptext">100</span>%</div><div id="health"><div id="hp"></div></div><div>Oleada: <b id="wave">1</b> · Enemigos: <b id="count">0</b></div></div>
+ <div id="right"><div class="panel">Hechizo: <span id="spellname">FUEGO</span><br>Puntos: <b id="score">0</b></div><button id="full" style="width:42px;height:42px;border-radius:12px">⛶</button></div>
+</div>
+<div id="toast"></div>
+<div id="controls"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="ice">❄<br>HIELO</button><button id="fire">🔥<br>FUEGO</button><button id="shield">◈<br>ESCUDO</button><button id="light">ϟ<br>RAYO</button></div></div>
+<div id="start"><div id="startbox"><h1>ARCANE ISLAND</h1><p>Una isla antigua, criaturas mágicas y un mago que no piensa rendirse. Sobrevive a las oleadas y derrota al jefe.</p><p><b>Controles:</b> joystick para moverte · botones para lanzar hechizos. Cambia de poder según el enemigo.</p><button id="play">ENTRAR A LA ISLA</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8bd4ed);scene.fog=new THREE.Fog(0x8bd4ed,24,65);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,120);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe5f8ff,0x526b42,2));
+const sun=new THREE.DirectionalLight(0xfff1ce,2.2);sun.position.set(-8,16,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x4eaa61),sand=mat(0xc8b477),rock=mat(0x64747b),bark=mat(0x68442b),leaf=mat(0x237a4b),gold=mat(0xffd76a),robe=mat(0x4938a0),skin=mat(0xf0bd91),dark=mat(0x22283b);
+const ground=new THREE.Mesh(new THREE.CylinderGeometry(18,20,2,64),grass);ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
+const shore=new THREE.Mesh(new THREE.CylinderGeometry(20,21,1.2,64),sand);shore.position.y=-1.8;scene.add(shore);
+const water=new THREE.Mesh(new THREE.CircleGeometry(200,64),mat(0x269bc5));water.rotation.x=-Math.PI/2;water.position.y=-2.45;scene.add(water);
+function box(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function tree(x,z,s=1){let g=new THREE.Group();let t=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,1.8*s,7),bark);t.position.y=.0;t.castShadow=true;g.add(t);for(let i=0;i<3;i++){let l=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.16)*s,1.5*s,7),leaf);l.position.y=(.75+i*.55)*s;l.castShadow=true;g.add(l)}g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<28;i++){let a=i/28*Math.PI*2,r=13+Math.random()*3;tree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.7)}
+for(let i=0;i<18;i++){let x=(Math.random()-.5)*22,z=(Math.random()-.5)*22;if(x*x+z*z<100)continue;let b=new THREE.Mesh(new THREE.DodecahedronGeometry(.5+Math.random()*.6,0),rock);b.position.set(x,-.05,z);b.castShadow=true;scene.add(b)}
+// mago original low-poly
+const wizard=new THREE.Group();scene.add(wizard);
+let body=new THREE.Mesh(new THREE.ConeGeometry(.62,1.5,7),robe);body.position.y=1;body.castShadow=true;wizard.add(body);
+let head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),skin);head.position.y=1.95;wizard.add(head);
+let hat=new THREE.Mesh(new THREE.ConeGeometry(.48,.95,7),mat(0x29245d));hat.position.y=2.55;hat.rotation.z=-.12;wizard.add(hat);
+let brim=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.1,12),mat(0x29245d));brim.position.y=2.16;wizard.add(brim);
+let staff=new THREE.Group();let pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,1.8,7),bark);pole.position.y=.8;staff.add(pole);let orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.25,1),mat(0x4deaff,.25));orb.position.y=1.8;staff.add(orb);staff.position.set(.65,.2,.1);wizard.add(staff);
+wizard.position.set(0,0,4);
+const enemies=[],shots=[],effects=[];let wave=1,score=0,hp=100,playing=false,shieldUntil=0,spell='fire',move={x:0,y:0},last=0;
+function enemy(boss=false){let g=new THREE.Group(),c=boss?0x8c2d9c:([0x9b4d39,0x557a36,0x475d9b][Math.floor(Math.random()*3)]);let m=mat(c);let torso=new THREE.Mesh(new THREE.DodecahedronGeometry(boss?1.05:.62,0),m);torso.position.y=boss?1.25:.75;torso.castShadow=true;g.add(torso);let h=new THREE.Mesh(new THREE.SphereGeometry(boss?.48:.3,10,8),mat(0xe9bd79));h.position.y=boss?2.15:1.35;g.add(h);for(let s of [-1,1]){let horn=new THREE.Mesh(new THREE.ConeGeometry(.16,.5,5),gold);horn.position.set(s*.27,boss?2.55:1.65,0);horn.rotation.z=s*-.35;g.add(horn)}g.position.set((Math.random()-.5)*20,0,-10-Math.random()*9);scene.add(g);enemies.push({g,hp:boss?9:2,boss,speed:boss?1.05:1.4+Math.random()*.45,hit:0})}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,1300)}
+function spawnWave(){let n=3+wave*2;for(let i=0;i<n;i++)enemy(false);if(wave%3===0){enemy(true);toast('¡JEFE DE LA OLEADA '+wave+'!')}document.getElementById('wave').textContent=wave}
+function projectile(type){if(!playing)return;let color={fire:0xff7138,ice:0x70eaff,light:0xf7ed75}[type]||0xffffff;let p=new THREE.Mesh(new THREE.SphereGeometry(type==='light'?.28:.2,12,10),new THREE.MeshBasicMaterial({color}));p.position.copy(wizard.position).add(new THREE.Vector3(0,1.5,-.5));scene.add(p);let dir=new THREE.Vector3(0,0,-1);let target=enemies.sort((a,b)=>a.g.position.distanceTo(wizard.position)-b.g.position.distanceTo(wizard.position))[0];if(target)dir.copy(target.g.position).add(new THREE.Vector3(0,1,0)).sub(p.position).normalize();shots.push({p,dir,type,life:2.5})}
+function setSpell(s){spell=s;document.getElementById('spellname').textContent=s.toUpperCase();toast('Poder: '+s.toUpperCase())}
+document.getElementById('fire').onclick=()=>projectile('fire');document.getElementById('ice').onclick=()=>projectile('ice');document.getElementById('light').onclick=()=>projectile('light');document.getElementById('shield').onclick=()=>{shieldUntil=performance.now()+3500;toast('¡ESCUDO ACTIVO!')};
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';playing=true;spawnWave();};
+document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+const stick=document.getElementById('stick'),knob=document.getElementById('knob');let pointer=null;
+function stickMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=43;if(len>max){dx=dx/len*max;dy=dy/len*max}move.x=dx/max;move.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)stickMove(e)});function release(){pointer=null;move={x:0,y:0};knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
+addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')move.y=-1;if(e.key==='s'||e.key==='ArrowDown')move.y=1;if(e.key==='a'||e.key==='ArrowLeft')move.x=-1;if(e.key==='d'||e.key==='ArrowRight')move.x=1;if(e.key==='1')setSpell('fire');if(e.key==='2')setSpell('ice');if(e.key==='3')setSpell('light');if(e.code==='Space')projectile(spell)});addEventListener('keyup',e=>{if(['w','s','a','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))move={x:0,y:0}});
+function update(dt){if(!playing)return;wizard.position.x+=move.x*7*dt;wizard.position.z+=move.y*7*dt;wizard.position.x=THREE.MathUtils.clamp(wizard.position.x,-15,15);wizard.position.z=THREE.MathUtils.clamp(wizard.position.z,-14,12);wizard.rotation.y=move.x*.35;wizard.position.y=Math.sin(performance.now()*.006)*.035;
+camera.position.lerp(new THREE.Vector3(wizard.position.x,7.5,wizard.position.z+12),.055);camera.lookAt(wizard.position.x,0,wizard.position.z-3);
+for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.p.position.addScaledVector(s.dir,17*dt);s.life-=dt;let hit=-1;for(let j=0;j<enemies.length;j++)if(s.p.position.distanceTo(enemies[j].g.position.clone().add(new THREE.Vector3(0,1,0)))<1.15){hit=j;break}if(hit>=0){let e=enemies[hit];e.hp-=s.type==='light'?2:1;if(s.type==='ice')e.speed*=.55;let puff=new THREE.Mesh(new THREE.SphereGeometry(.55,8,8),new THREE.MeshBasicMaterial({color:s.type==='fire'?0xff8b32:s.type==='ice'?0x83edff:0xfff28b,transparent:true,opacity:.7}));puff.position.copy(s.p.position);scene.add(puff);effects.push({p:puff,t:.25});if(e.hp<=0){scene.remove(e.g);enemies.splice(hit,1);score+=e.boss?500:100;document.getElementById('score').textContent=score;if(e.boss)toast('¡JEFE DERROTADO!')}scene.remove(s.p);shots.splice(i,1);continue}if(s.life<=0){scene.remove(s.p);shots.splice(i,1)}}
+for(let e of enemies){let d=wizard.position.clone().sub(e.g.position);d.y=0;if(d.length()>1.55)e.g.position.addScaledVector(d.normalize(),e.speed*dt);else if(performance.now()>e.hit){if(performance.now()>shieldUntil)hp=Math.max(0,hp-(e.boss?12:5));e.hit=performance.now()+950;document.getElementById('hp').style.width=hp+'%';document.getElementById('hptext').textContent=hp;if(hp<=0){playing=false;toast('¡HAS CAÍDO!');setTimeout(()=>{document.getElementById('start').style.display='grid';document.querySelector('#start h1').textContent='FIN DE LA PARTIDA';document.querySelector('#start p').textContent='Puntuación: '+score+' · Pulsa para intentarlo otra vez.';},900)}}}
+for(let i=effects.length-1;i>=0;i--){effects[i].t-=dt;effects[i].p.scale.multiplyScalar(1+dt*3);effects[i].p.material.opacity=Math.max(0,effects[i].t*3);if(effects[i].t<=0){scene.remove(effects[i].p);effects.splice(i,1)}}
+document.getElementById('count').textContent=enemies.length;if(enemies.length===0&&playing){wave++;spawnWave()}
+}
+function loop(t){requestAnimationFrame(loop);let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);renderer.render(scene,camera)}requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script>
+</body></html>
